@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>THE WITS CONTEST — สุ่มคู่โต้วาที</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=Taviraj:wght@300;400;500;600;700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy-deep:#050a15;
+    --navy:#0c1a34;
+    --navy-soft:#122544;
+    --blue-glow:#3f74c9;
+    --blue-soft:#7fa8e0;
+    --gold:#d9b45c;
+    --gold-bright:#f6e2a4;
+    --gold-dim:#8a7238;
+    --ink:#eef2fb;
+    --ink-60:rgba(238,242,251,.62);
+    --ink-40:rgba(238,242,251,.4);
+    --glass:rgba(10,20,40,.52);
+    --glass-strong:rgba(8,16,32,.72);
+    --glass-border:rgba(217,180,92,.35);
+    --oppo:#9db9e8;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;height:100%;overflow:hidden;background:var(--navy-deep);}
+  body{
+    font-family:'Prompt',sans-serif;
+    color:var(--ink);
+    -webkit-font-smoothing:antialiased;
+  }
+  .stage{
+    position:relative;
+    width:100vw;height:100vh;
+    background-image:url("bg.jpg");
+    background-size:cover;
+    background-position:center;
+    overflow:hidden;
+  }
+  .stage::after{
+    content:"";
+    position:absolute;inset:0;
+    background:radial-gradient(ellipse at 50% 100%, rgba(63,116,201,.08), transparent 60%);
+    pointer-events:none;
+  }
+
+  /* ---------- Top brand block ---------- */
+  .brandbar{
+    position:absolute;
+    top:clamp(12px,2.4vh,26px);
+    left:50%;
+    transform:translateX(-50%);
+    text-align:center;
+    z-index:5;
+    width:100%;
+    pointer-events:none;
+    transition:opacity .5s ease;
+  }
+  .eyebrow{
+    font-family:'Cinzel',serif;
+    font-size:clamp(9px,1.05vw,13px);
+    letter-spacing:.32em;
+    color:var(--gold);
+    opacity:.85;
+    margin:0 0 .5em;
+    text-transform:uppercase;
+  }
+  .maintitle{
+    font-family:'Taviraj',serif;
+    font-weight:600;
+    font-size:clamp(18px,2.6vw,34px);
+    margin:0;
+    letter-spacing:.02em;
+    background:linear-gradient(180deg,#fff8e4 0%, var(--gold-bright) 45%, var(--gold) 100%);
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+    text-shadow:0 2px 24px rgba(217,180,92,.25);
+  }
+  .maintitle .sub{
+    display:block;
+    font-family:'Prompt',sans-serif;
+    font-weight:300;
+    font-size:.36em;
+    letter-spacing:.18em;
+    color:var(--ink-60);
+    margin-top:.5em;
+    -webkit-text-fill-color:var(--ink-60);
+  }
+
+  /* ---------- Setup panel ---------- */
+  .setup-wrap{
+    position:absolute; inset:0;
+    display:flex; align-items:center; justify-content:center;
+    z-index:20;
+    background:radial-gradient(ellipse at 50% 40%, rgba(6,12,24,.35), rgba(4,8,18,.72));
+    backdrop-filter:blur(2px);
+    transition:opacity .45s ease, visibility .45s ease;
+  }
+  .setup-wrap.hidden{opacity:0; visibility:hidden; pointer-events:none;}
+
+  .panel{
+    width:min(920px,92vw);
+    max-height:90vh;
+    overflow-y:auto;
+    background:var(--glass);
+    border:1px solid var(--glass-border);
+    border-radius:22px;
+    padding:clamp(18px,2.6vw,36px) clamp(20px,3.6vw,44px);
+    backdrop-filter:blur(18px) saturate(140%);
+    box-shadow:0 30px 80px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.06);
+  }
+  .panel-head{text-align:center; margin-bottom:clamp(14px,2.2vw,22px);}
+  .panel-head h1{
+    font-family:'Taviraj',serif; font-weight:600;
+    font-size:clamp(19px,2.4vw,28px);
+    margin:.25em 0 0;
+    color:var(--gold-bright);
+  }
+
+  .team-grid{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:clamp(10px,1.4vw,18px);
+    margin-bottom:clamp(16px,2.2vw,24px);
+  }
+  .team-slot{
+    display:flex; flex-direction:column; align-items:center; gap:8px;
+  }
+  .avatar-frame{
+    width:100%;
+    aspect-ratio:3/2;
+    border-radius:12px;
+    border:2px dashed var(--gold-dim);
+    background:rgba(255,255,255,.03);
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer;
+    position:relative;
+    overflow:hidden;
+    transition:border-color .2s, transform .2s;
+  }
+  .avatar-frame:hover{border-color:var(--gold); transform:scale(1.02);}
+  .avatar-frame img{width:100%;height:100%;object-fit:cover;display:block;}
+  .avatar-frame .plus{
+    font-size:clamp(20px,2.2vw,28px); color:var(--gold-dim); font-weight:300; line-height:1;
+  }
+  .avatar-frame.has-img{border-style:solid; border-color:var(--gold);}
+  .team-slot input[type=text]{
+    width:100%;
+    background:rgba(255,255,255,.04);
+    border:1px solid rgba(217,180,92,.25);
+    border-radius:8px;
+    padding:7px 8px;
+    color:var(--ink);
+    font-family:'Prompt',sans-serif;
+    font-size:clamp(11px,1.1vw,13px);
+    text-align:center;
+    outline:none;
+    transition:border-color .2s, background .2s;
+  }
+  .team-slot input[type=text]:focus{border-color:var(--gold); background:rgba(255,255,255,.07);}
+
+  .divider{
+    height:1px;
+    background:linear-gradient(90deg, transparent, var(--glass-border) 20%, var(--glass-border) 80%, transparent);
+    margin:clamp(14px,2vw,20px) 0;
+  }
+
+  .motion-grid{
+    display:grid;
+    grid-template-columns:1fr;
+    gap:12px;
+    margin-bottom:clamp(18px,2.6vw,26px);
+  }
+  .motion-row{display:flex; align-items:center; gap:12px;}
+  .motion-tag{
+    font-family:'Cinzel',serif; font-size:clamp(9px,1vw,11px); letter-spacing:.18em;
+    color:var(--gold); white-space:nowrap; width:88px; flex-shrink:0;
+  }
+  .motion-row input[type=text]{
+    flex:1;
+    background:rgba(255,255,255,.04);
+    border:1px solid rgba(217,180,92,.25);
+    border-radius:9px;
+    padding:11px 14px;
+    color:var(--ink);
+    font-family:'Taviraj',serif; font-size:clamp(13px,1.3vw,16px);
+    outline:none;
+    transition:border-color .2s, background .2s;
+  }
+  .motion-row input[type=text]:focus{border-color:var(--gold); background:rgba(255,255,255,.07);}
+
+  .start-row{display:flex; justify-content:center;}
+  .btn-gold{
+    font-family:'Prompt',sans-serif; font-weight:600;
+    font-size:clamp(13px,1.4vw,16px);
+    letter-spacing:.06em;
+    color:#1a1204;
+    background:linear-gradient(180deg,var(--gold-bright), var(--gold) 70%, var(--gold-dim));
+    border:none; border-radius:999px;
+    padding:13px 40px;
+    cursor:pointer;
+    box-shadow:0 8px 24px rgba(217,180,92,.35), inset 0 1px 0 rgba(255,255,255,.5);
+    transition:transform .15s ease, box-shadow .15s ease;
+  }
+  .btn-gold:hover{transform:translateY(-2px); box-shadow:0 12px 30px rgba(217,180,92,.5), inset 0 1px 0 rgba(255,255,255,.6);}
+  .btn-gold:active{transform:translateY(0);}
+
+  .setup-hint{
+    text-align:center; margin-top:12px; font-size:clamp(10px,1vw,12px); color:var(--ink-40); letter-spacing:.04em;
+  }
+
+  /* ---------- Randomize orb button on podium ---------- */
+  .orb-btn-wrap{
+    position:absolute;
+    left:50%; top:71%;
+    transform:translate(-50%,-50%);
+    z-index:8;
+    display:flex; flex-direction:column; align-items:center; gap:10px;
+    transition:opacity .4s ease, transform .4s ease;
+  }
+  .orb-btn-wrap.hidden{opacity:0; pointer-events:none; transform:translate(-50%,-50%) scale(.7);}
+  .orb-glow{
+    position:absolute; width:180px; height:180px; border-radius:50%;
+    background:radial-gradient(circle, rgba(217,180,92,.35), transparent 70%);
+    animation:pulseGlow 2.6s ease-in-out infinite;
+    pointer-events:none;
+  }
+  @keyframes pulseGlow{
+    0%,100%{transform:scale(.85); opacity:.55;}
+    50%{transform:scale(1.15); opacity:.95;}
+  }
+  .orb-btn{
+    position:relative;
+    width:clamp(84px,9vw,120px); height:clamp(84px,9vw,120px);
+    border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, #fff6db, var(--gold-bright) 35%, var(--gold) 70%, var(--gold-dim) 100%);
+    border:2px solid rgba(255,255,255,.55);
+    box-shadow:0 0 0 6px rgba(217,180,92,.12), 0 10px 40px rgba(0,0,0,.5);
+    cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    transition:transform .18s ease;
+  }
+  .orb-btn:hover{transform:scale(1.06);}
+  .orb-btn:active{transform:scale(.96);}
+  .orb-btn svg{width:38%; height:38%; fill:#241a05;}
+  .orb-label{
+    font-family:'Cinzel',serif; font-size:clamp(10px,1.05vw,13px); letter-spacing:.28em;
+    color:var(--gold-bright); text-transform:uppercase; text-shadow:0 2px 12px rgba(0,0,0,.6);
+  }
+  .kbd-hint{
+    font-size:clamp(9px,.9vw,11px); color:var(--ink-40); letter-spacing:.05em;
+  }
+  .kbd-hint kbd{
+    background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.2); border-radius:4px;
+    padding:1px 7px; font-family:'Prompt',sans-serif; color:var(--ink-60);
+  }
+
+  /* ---------- Slot-machine reveal: 2 stacked rectangular reels ---------- */
+  .slot-layer{
+    position:absolute; inset:0; z-index:9;
+    display:flex; align-items:center; justify-content:center;
+    pointer-events:none;
+    opacity:0;
+    transition:opacity .25s ease;
+  }
+  .slot-layer.show{opacity:1;}
+  .slot-stack{
+    display:flex; flex-direction:column; align-items:center;
+    gap:clamp(14px,2vw,22px);
+  }
+  .slot-box{
+    width:clamp(240px,30vw,380px);
+    background:var(--glass-strong);
+    border:2px solid var(--gold);
+    border-radius:16px;
+    padding:10px 10px 12px;
+    box-shadow:0 14px 36px rgba(0,0,0,.5);
+  }
+  .slot-box .slot-photo{
+    width:100%; aspect-ratio:3/2;
+    border-radius:10px; overflow:hidden;
+    background:var(--navy-soft);
+    display:flex; align-items:center; justify-content:center;
+    margin-bottom:8px;
+  }
+  .slot-box .slot-photo img{width:100%; height:100%; object-fit:cover; display:block;}
+  .slot-box .slot-photo .initial{
+    font-family:'Taviraj',serif; font-weight:600; color:var(--gold-bright);
+    font-size:clamp(26px,3.4vw,40px);
+  }
+  .slot-box .slot-name{
+    font-family:'Prompt',sans-serif; font-weight:600;
+    font-size:clamp(13px,1.6vw,17px);
+    text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .slot-box.landed{ animation:landPulse .55s ease; }
+  @keyframes landPulse{
+    0%{box-shadow:0 14px 36px rgba(0,0,0,.5); transform:scale(1);}
+    35%{box-shadow:0 0 46px 8px rgba(217,180,92,.6), 0 14px 36px rgba(0,0,0,.5); transform:scale(1.055);}
+    100%{box-shadow:0 14px 36px rgba(0,0,0,.5); transform:scale(1);}
+  }
+
+  /* ---------- Reveal: one pair at a time, large landscape cards ---------- */
+  .reveal-layer{
+    position:absolute; inset:0; z-index:7;
+    display:flex; align-items:center; justify-content:center;
+    pointer-events:none;
+  }
+  .pair-stage{
+    position:relative;
+    top:-4vh;
+    width:min(94vw, 1080px);
+    display:flex; flex-direction:column; align-items:center;
+    opacity:0;
+    transform:translateY(14px) scale(.97);
+    transition:opacity .5s ease, transform .5s ease;
+  }
+  .pair-stage.show{opacity:1; transform:translateY(0) scale(1);}
+
+  .round-tag{
+    font-family:'Cinzel',serif; font-size:clamp(10px,1.1vw,13px); letter-spacing:.3em;
+    color:var(--ink-40); text-transform:uppercase; margin-bottom:10px;
+  }
+  .motion-banner{
+    font-family:'Taviraj',serif; font-weight:500;
+    font-size:clamp(15px,2vw,22px);
+    line-height:1.55;
+    text-align:center;
+    color:var(--gold-bright);
+    background:rgba(8,16,32,.6);
+    border:1px solid var(--glass-border);
+    border-radius:16px;
+    padding:16px 30px;
+    margin-bottom:24px;
+    backdrop-filter:blur(10px);
+    box-shadow:0 10px 30px rgba(0,0,0,.4);
+    max-width:90%;
+    opacity:0;
+    transform:translateY(-10px);
+    transition:opacity .5s ease, transform .5s ease;
+  }
+  .motion-banner.reveal{opacity:1; transform:translateY(0);}
+
+  .vs-row{
+    display:flex; align-items:center; justify-content:center; gap:clamp(16px,2.6vw,36px);
+    width:100%;
+  }
+  .team-card{
+    flex:1;
+    max-width:clamp(280px,32vw,440px);
+    display:flex; flex-direction:column; align-items:center;
+    background:var(--glass-strong);
+    border:1px solid var(--glass-border);
+    border-radius:18px;
+    padding:14px 14px 18px;
+    backdrop-filter:blur(14px);
+    box-shadow:0 16px 44px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.05);
+  }
+  .team-card .photo-frame{
+    width:100%;
+    aspect-ratio:3/2;
+    border-radius:12px;
+    overflow:hidden;
+    border:2px solid var(--gold);
+    background:var(--navy-soft);
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:0 0 26px rgba(217,180,92,.3);
+    margin-bottom:14px;
+  }
+  .team-card .photo-frame img{width:100%; height:100%; object-fit:cover; display:block;}
+  .team-card .photo-frame .initial{
+    font-family:'Taviraj',serif; font-weight:600; color:var(--gold-bright);
+    font-size:clamp(30px,4vw,52px);
+  }
+  .team-card .tname{
+    font-family:'Prompt',sans-serif; font-weight:600;
+    font-size:clamp(15px,1.8vw,20px);
+    text-align:center;
+    max-width:100%;
+    margin-bottom:10px;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  }
+  .role-pill{
+    font-family:'Cinzel',serif; font-size:clamp(9.5px,1vw,12px); letter-spacing:.16em;
+    padding:5px 16px; border-radius:999px; text-transform:uppercase;
+    opacity:0;
+    transform:scale(.8);
+    transition:opacity .4s ease, transform .4s ease;
+    transition-delay:.15s;
+  }
+  .role-pill.reveal{opacity:1; transform:scale(1);}
+  .role-pill.propose{
+    background:linear-gradient(180deg,var(--gold-bright),var(--gold));
+    color:#241a05;
+  }
+  .role-pill.oppose{
+    background:rgba(158,190,232,.15);
+    border:1px solid var(--oppo);
+    color:var(--oppo);
+  }
+  .vs-mark{
+    font-family:'Cinzel',serif; font-weight:600; font-size:clamp(15px,1.8vw,22px);
+    color:var(--ink-40); letter-spacing:.1em; flex-shrink:0;
+  }
+
+  /* ---------- bottom controls ---------- */
+  .post-controls{
+    position:absolute; bottom:clamp(16px,3vh,32px); left:50%; transform:translateX(-50%);
+    z-index:10; display:flex; gap:14px; align-items:center;
+    opacity:0; transition:opacity .5s ease .25s; pointer-events:none;
+  }
+  .post-controls.show{opacity:1; pointer-events:auto;}
+  .btn-ghost{
+    font-family:'Prompt',sans-serif; font-weight:500; font-size:clamp(11px,1.1vw,13px);
+    color:var(--gold-bright);
+    background:rgba(8,16,32,.55);
+    border:1px solid var(--glass-border);
+    border-radius:999px;
+    padding:9px 24px;
+    cursor:pointer;
+    backdrop-filter:blur(10px);
+    transition:border-color .2s, transform .15s;
+    letter-spacing:.03em;
+  }
+  .btn-ghost:hover{border-color:var(--gold); transform:translateY(-1px);}
+  .btn-ghost.primary{
+    background:linear-gradient(180deg,var(--gold-bright), var(--gold) 70%, var(--gold-dim));
+    color:#1a1204; border:none; font-weight:600;
+  }
+
+  ::-webkit-scrollbar{width:8px;}
+  ::-webkit-scrollbar-thumb{background:rgba(217,180,92,.4); border-radius:4px;}
+
+  @media (max-width:720px){
+    .team-grid{grid-template-columns:repeat(2,1fr);}
+    .vs-row{flex-direction:column; gap:16px;}
+    .team-card{max-width:80vw; width:100%;}
+    .pair-stage{top:0;}
+    .slot-box{width:70vw;}
+  }
+</style>
+</head>
+<body>
+
+<div class="stage" id="stage">
+
+  <div class="brandbar" id="brandbar">
+    <div class="eyebrow">PSU Faculty of Education · The Wits Contest 2026</div>
+    <h1 class="maintitle">สุ่มคู่โต้วาที<span class="sub">Debate Pairing Draw</span></h1>
+  </div>
+
+  <!-- Randomize orb -->
+  <div class="orb-btn-wrap" id="orbWrap">
+    <div class="orb-glow"></div>
+    <div class="orb-btn" id="orbBtn" title="สุ่มคู่โต้วาที">
+      <svg viewBox="0 0 24 24"><path d="M12 2 14.6 9.2 22 12 14.6 14.8 12 22 9.4 14.8 2 12 9.4 9.2 12 2Z"/></svg>
+    </div>
+    <div class="orb-label">สุ่มคู่โต้วาที</div>
+    <div class="kbd-hint"><kbd>Space</kbd> สุ่ม / คู่ถัดไป &nbsp; <kbd>E</kbd> แก้ไขทีม</div>
+  </div>
+
+  <!-- Slot-machine style shuffle: two stacked reels -->
+  <div class="slot-layer" id="slotLayer">
+    <div class="slot-stack">
+      <div class="slot-box" id="slotBox1"></div>
+      <div class="slot-box" id="slotBox2"></div>
+    </div>
+  </div>
+
+  <div class="reveal-layer" id="revealLayer">
+    <div class="pair-stage" id="pairStage"></div>
+  </div>
+
+  <div class="post-controls" id="postControls">
+    <button class="btn-ghost primary" id="btnAdvance">คู่ถัดไป</button>
+    <button class="btn-ghost" id="btnEdit">แก้ไขทีม / ญัตติ</button>
+  </div>
+
+  <!-- Setup overlay -->
+  <div class="setup-wrap" id="setupWrap">
+    <div class="panel">
+      <div class="panel-head">
+        <div class="eyebrow">PSU Faculty of Education · The Wits Contest 2026</div>
+        <h1>ตั้งค่าทีมและญัตติ</h1>
+      </div>
+
+      <div class="team-grid" id="teamGrid"></div>
+
+      <div class="divider"></div>
+
+      <div class="motion-grid" id="motionGrid"></div>
+
+      <div class="start-row">
+        <button class="btn-gold" id="btnStart">เริ่มสุ่ม</button>
+      </div>
+      <div class="setup-hint">คลิกกรอบรูปแนวนอนเพื่ออัปโหลดรูปทีม · กด Space หรือ Enter เพื่อสุ่ม/ไปคู่ถัดไประหว่างการแสดงผล</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+(function(){
+  const state = {
+    teams: [
+      {name:'ทีม A', img:null},
+      {name:'ทีม B', img:null},
+      {name:'ทีม C', img:null},
+      {name:'ทีม D', img:null}
+    ],
+    motions: [
+      'เสียงของเยาวชนสำคัญกว่าประสบการณ์ของผู้ใหญ่',
+      'ความพยายามมีคุณค่ามากกว่าผลลัพธ์'
+    ],
+    mode: 'setup', // setup | idle | animating | pair-shown
+    pairs: [],       // computed after randomize: [{teams:[t0,t1], motion, roles:[r0,r1]}, ...]
+    pairIndex: 0
+  };
+
+  const setupWrap = document.getElementById('setupWrap');
+  const teamGrid = document.getElementById('teamGrid');
+  const motionGrid = document.getElementById('motionGrid');
+  const orbWrap = document.getElementById('orbWrap');
+  const orbBtn = document.getElementById('orbBtn');
+  const slotLayer = document.getElementById('slotLayer');
+  const slotBox1 = document.getElementById('slotBox1');
+  const slotBox2 = document.getElementById('slotBox2');
+  const pairStage = document.getElementById('pairStage');
+  const postControls = document.getElementById('postControls');
+  const btnStart = document.getElementById('btnStart');
+  const btnAdvance = document.getElementById('btnAdvance');
+  const btnEdit = document.getElementById('btnEdit');
+
+  function initial(name){
+    const t = (name||'').trim();
+    return t ? t.charAt(0).toUpperCase() : '?';
+  }
+
+  function renderSetup(){
+    teamGrid.innerHTML = '';
+    state.teams.forEach((team, i) => {
+      const slot = document.createElement('div');
+      slot.className = 'team-slot';
+      slot.innerHTML = `
+        <div class="avatar-frame ${team.img ? 'has-img' : ''}" data-i="${i}">
+          ${team.img ? `<img src="${team.img}" alt="">` : `<span class="plus">+</span>`}
+        </div>
+        <input type="text" value="${team.name.replace(/"/g,'&quot;')}" data-i="${i}" placeholder="ชื่อทีม ${i+1}">
+      `;
+      teamGrid.appendChild(slot);
+    });
+
+    teamGrid.querySelectorAll('.avatar-frame').forEach(frame => {
+      frame.addEventListener('click', () => {
+        const i = +frame.dataset.i;
+        const input = document.createElement('input');
+        input.type = 'file'; input.accept = 'image/*';
+        input.onchange = e => {
+          const file = e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = ev => {
+            state.teams[i].img = ev.target.result;
+            renderSetup();
+          };
+          reader.readAsDataURL(file);
+        };
+        input.click();
+      });
+    });
+    teamGrid.querySelectorAll('input[type=text]').forEach(inp => {
+      inp.addEventListener('input', e => {
+        const i = +e.target.dataset.i;
+        state.teams[i].name = e.target.value || `ทีม ${String.fromCharCode(65+i)}`;
+      });
+    });
+
+    motionGrid.innerHTML = '';
+    state.motions.forEach((m,i) => {
+      const row = document.createElement('div');
+      row.className = 'motion-row';
+      row.innerHTML = `
+        <div class="motion-tag">ญัตติที่ ${i+1}</div>
+        <input type="text" value="${m.replace(/"/g,'&quot;')}" data-i="${i}">
+      `;
+      motionGrid.appendChild(row);
+    });
+    motionGrid.querySelectorAll('input[type=text]').forEach(inp => {
+      inp.addEventListener('input', e => {
+        state.motions[+e.target.dataset.i] = e.target.value;
+      });
+    });
+  }
+
+  function enterStage(){
+    state.mode = 'idle';
+    setupWrap.classList.add('hidden');
+    orbWrap.classList.remove('hidden');
+  }
+
+  function showEdit(){
+    state.mode = 'setup';
+    renderSetup();
+    setupWrap.classList.remove('hidden');
+    orbWrap.classList.add('hidden');
+    postControls.classList.remove('show');
+    pairStage.classList.remove('show');
+    pairStage.innerHTML = '';
+    slotLayer.classList.remove('show');
+    slotBox1.innerHTML = ''; slotBox2.innerHTML = '';
+  }
+
+  function shuffle(arr){
+    const a = arr.slice();
+    for(let i=a.length-1;i>0;i--){
+      const j = Math.floor(Math.random()*(i+1));
+      [a[i],a[j]] = [a[j],a[i]];
+    }
+    return a;
+  }
+
+  function photoInner(team){
+    return team.img ? `<img src="${team.img}" alt="">` : `<span class="initial">${initial(team.name)}</span>`;
+  }
+
+  function slotContentHTML(team){
+    return `<div class="slot-photo">${photoInner(team)}</div><div class="slot-name">${team.name}</div>`;
+  }
+
+  function buildPairHTML(pair, roundLabel){
+    const label = r => r==='propose' ? 'ฝ่ายเสนอ' : 'ฝ่ายค้าน';
+    const cls = r => r==='propose' ? 'propose' : 'oppose';
+    const [t0,t1] = pair.teams;
+    const [r0,r1] = pair.roles;
+    return `
+      <div class="round-tag">${roundLabel}</div>
+      <div class="motion-banner">${pair.motion}</div>
+      <div class="vs-row">
+        <div class="team-card">
+          <div class="photo-frame">${photoInner(t0)}</div>
+          <div class="tname">${t0.name}</div>
+          <div class="role-pill ${cls(r0)}">${label(r0)}</div>
+        </div>
+        <div class="vs-mark">VS</div>
+        <div class="team-card">
+          <div class="photo-frame">${photoInner(t1)}</div>
+          <div class="tname">${t1.name}</div>
+          <div class="role-pill ${cls(r1)}">${label(r1)}</div>
+        </div>
+      </div>
+    `;
+  }
+
+  // Stage 1: show the two team cards (photo + name only, no motion/role yet)
+  // Stage 2 (after a pause): fade in the motion banner and the role pills
+  function revealTeamsThenDetails(){
+    const p = state.pairs[state.pairIndex];
+    const roundLabel = `คู่ที่ ${state.pairIndex+1} / ${state.pairs.length}`;
+    pairStage.innerHTML = buildPairHTML(p, roundLabel);
+    requestAnimationFrame(()=> pairStage.classList.add('show'));
+
+    setTimeout(() => {
+      const banner = pairStage.querySelector('.motion-banner');
+      if(banner) banner.classList.add('reveal');
+      pairStage.querySelectorAll('.role-pill').forEach(el => el.classList.add('reveal'));
+      postControls.classList.add('show');
+      btnAdvance.textContent = (state.pairIndex < state.pairs.length - 1) ? 'คู่ถัดไป' : 'สุ่มใหม่';
+      state.mode = 'pair-shown';
+    }, 750);
+  }
+
+  // Slot-machine reel: cycles rapidly through random teams, decelerating, then lands on finalTeam
+  const SPIN_DELAYS = [65,65,70,80,90,100,115,135,160,190,225,265,310];
+  function runSlot(boxEl, finalTeam, onDone){
+    let i = 0;
+    boxEl.classList.remove('landed');
+    function tick(){
+      if(i < SPIN_DELAYS.length){
+        const randTeam = state.teams[Math.floor(Math.random()*state.teams.length)];
+        boxEl.innerHTML = slotContentHTML(randTeam);
+        const d = SPIN_DELAYS[i];
+        i++;
+        setTimeout(tick, d);
+      } else {
+        boxEl.innerHTML = slotContentHTML(finalTeam);
+        boxEl.classList.add('landed');
+        onDone && onDone();
+      }
+    }
+    tick();
+  }
+
+  function startPairReveal(pairIdx){
+    state.mode = 'animating';
+    state.pairIndex = pairIdx;
+    orbWrap.classList.add('hidden');
+    postControls.classList.remove('show');
+    pairStage.classList.remove('show');
+    pairStage.innerHTML = '';
+
+    const pair = state.pairs[pairIdx];
+
+    // Only the first pair needs the slot-machine suspense for "who is with who" —
+    // once that lands, the remaining two teams are already implied, so just show them.
+    if (pairIdx === 0) {
+      slotBox1.innerHTML = ''; slotBox2.innerHTML = '';
+      slotLayer.classList.add('show');
+
+      runSlot(slotBox1, pair.teams[0], null);
+      setTimeout(() => {
+        runSlot(slotBox2, pair.teams[1], () => {
+          setTimeout(() => {
+            slotLayer.classList.remove('show');
+            revealTeamsThenDetails();
+          }, 500);
+        });
+      }, 320);
+    } else {
+      revealTeamsThenDetails();
+    }
+  }
+
+  function advance(){
+    if(state.mode !== 'pair-shown') return;
+    if(state.pairIndex < state.pairs.length - 1){
+      pairStage.classList.remove('show');
+      setTimeout(() => startPairReveal(state.pairIndex + 1), 280);
+    } else {
+      randomize();
+    }
+  }
+
+  function randomize(){
+    if(state.mode === 'animating') return;
+    pairStage.classList.remove('show');
+    pairStage.innerHTML = '';
+
+    const order = shuffle([0,1,2,3]);
+    const pairATeams = [state.teams[order[0]], state.teams[order[1]]];
+    const pairBTeams = [state.teams[order[2]], state.teams[order[3]]];
+    const motionsShuffled = shuffle(state.motions);
+    const rolesA = Math.random() < 0.5 ? ['propose','oppose'] : ['oppose','propose'];
+    const rolesB = Math.random() < 0.5 ? ['propose','oppose'] : ['oppose','propose'];
+
+    state.pairs = [
+      { teams: pairATeams, motion: motionsShuffled[0], roles: rolesA },
+      { teams: pairBTeams, motion: motionsShuffled[1], roles: rolesB }
+    ];
+
+    startPairReveal(0);
+  }
+
+  orbBtn.addEventListener('click', randomize);
+  btnStart.addEventListener('click', enterStage);
+  btnAdvance.addEventListener('click', advance);
+  btnEdit.addEventListener('click', showEdit);
+
+  document.addEventListener('keydown', (e) => {
+    const tag = (e.target.tagName || '').toLowerCase();
+    if(tag === 'input' || tag === 'textarea') return;
+    if(e.code === 'Space' || e.code === 'Enter'){
+      e.preventDefault();
+      if(state.mode === 'setup'){ enterStage(); }
+      else if(state.mode === 'idle'){ randomize(); }
+      else if(state.mode === 'pair-shown'){ advance(); }
+    } else if(e.key === 'e' || e.key === 'E'){
+      if(state.mode !== 'setup') showEdit();
+    }
+  });
+
+  renderSetup();
+})();
+</script>
+</body>
+</html>
